@@ -3,19 +3,22 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Models\Package;
+use App\Models\Payment;
 use App\Models\Reserve;
 use App\Models\Room;
 use App\Models\RoomType;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
-use Carbon\Carbon;
 
 class ReserveController extends Controller
 {
     public function create()
     {
         $roomTypes = RoomType::all();
+
         return view('user.reserve', compact('roomTypes'));
     }
 
@@ -28,25 +31,59 @@ class ReserveController extends Controller
         return response()->json($rooms);
     }
 
+    public function getPackagesByType($typeId)
+    {
+        $packages = Package::where('room_type_id', $typeId)
+            ->where('is_active', 1)
+            ->orderBy('duration_hours', 'asc')
+            ->get();
+
+        return response()->json($packages);
+    }
+
     public function checkAvailability(Request $request)
     {
         $validator = Validator::make($request->all(), [
             'room_id'     => 'required|exists:rooms,id',
             'tanggal'     => 'required|date|after_or_equal:today',
             'waktu_mulai' => 'required',
-            'durasi_jam'  => 'required|integer|min:1',
+            'durasi_jam'  => 'nullable|integer|min:1|max:12',
+            'package_id'  => 'nullable|exists:packages,id',
         ]);
 
         if ($validator->fails()) {
             return response()->json([
                 'available' => false,
-                'message'   => $validator->errors()->first()
+                'message'   => $validator->errors()->first(),
             ]);
         }
 
         $room = Room::findOrFail($request->room_id);
-        $waktuMulai = Carbon::parse($request->waktu_mulai);
-        $waktuSelesai = $waktuMulai->copy()->addHours((int) $request->durasi_jam);
+
+        $durasiJam = (int) ($request->durasi_jam ?? 0);
+
+        if ($request->filled('package_id')) {
+            $package = Package::findOrFail($request->package_id);
+
+            if ((int) $package->room_type_id !== (int) $room->type_id) {
+                return response()->json([
+                    'available' => false,
+                    'message' => 'Paket tidak sesuai dengan tipe ruangan.',
+                ]);
+            }
+
+            $durasiJam = (int) $package->duration_hours;
+        }
+
+        if ($durasiJam < 1) {
+            return response()->json([
+                'available' => false,
+                'message' => 'Durasi booking tidak valid.',
+            ]);
+        }
+
+        $waktuMulai = Carbon::parse($request->tanggal . ' ' . $request->waktu_mulai);
+        $waktuSelesai = $waktuMulai->copy()->addHours($durasiJam);
 
         $isAvailable = $room->isAvailable(
             $request->tanggal,
@@ -56,7 +93,7 @@ class ReserveController extends Controller
 
         return response()->json([
             'available' => $isAvailable,
-            'message'   => $isAvailable ? 'Ruangan tersedia' : 'Ruangan sudah dibooking'
+            'message'   => $isAvailable ? 'Ruangan tersedia' : 'Ruangan sudah dibooking pada jam tersebut.',
         ]);
     }
 
@@ -66,118 +103,209 @@ class ReserveController extends Controller
             'room_id'     => 'required|exists:rooms,id',
             'tanggal'     => 'required|date|after_or_equal:today',
             'waktu_mulai' => 'required',
-            'durasi_jam'  => 'required|integer|min:1|max:12',
+            'durasi_jam'  => 'nullable|integer|min:1|max:12',
+            'package_id'  => 'nullable|exists:packages,id',
         ]);
 
         if ($validator->fails()) {
-            return redirect()->back()->withErrors($validator)->withInput()->with('error', 'Validasi gagal!');
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput()
+                ->with('error', 'Validasi gagal!');
         }
-
-        // === MULAI VALIDASI JAM OPERASIONAL ===
-        $tanggalBooking = Carbon::parse($request->tanggal);
-        
-        // Cek jika HARI KERJA (Senin - Jumat)
-        // isWeekend() mengembalikan true jika Sabtu/Minggu
-        if (!$tanggalBooking->isWeekend()) {
-            
-            // Buat instance waktu lengkap berdasarkan tanggal booking untuk perbandingan akurat
-            $startLimit = Carbon::parse($request->tanggal . ' 10:00:00');
-            $endLimit   = Carbon::parse($request->tanggal . ' 23:00:00');
-
-            $requestStart = Carbon::parse($request->tanggal . ' ' . $request->waktu_mulai);
-            $requestEnd   = $requestStart->copy()->addHours((int) $request->durasi_jam);
-
-            // Cek apakah Jam Mulai KURANG DARI 10:00 atau Jam Selesai LEBIH DARI 23:00
-            if ($requestStart->lt($startLimit) || $requestEnd->gt($endLimit)) {
-                return redirect()->back()
-                    ->withInput()
-                    ->with('error', 'Maaf, Jam Operasional Senin-Jumat adalah 10:00 - 23:00. Silakan pilih waktu yang sesuai.');
-            }
-        }
-        // === SELESAI VALIDASI JAM OPERASIONAL ===
 
         try {
             DB::beginTransaction();
 
             $room = Room::with('roomType')->findOrFail($request->room_id);
-            $waktuMulai = Carbon::parse($request->waktu_mulai);
-            $waktuSelesai = $waktuMulai->copy()->addHours((int) $request->durasi_jam);
 
-            if (!$room->isAvailable($request->tanggal, $waktuMulai->format('H:i:s'), $waktuSelesai->format('H:i:s'))) {
-                DB::rollBack();
-                return redirect()->back()->with('error', 'Ruangan sudah dibooking!')->withInput();
+            $package = null;
+            $durasiJam = (int) ($request->durasi_jam ?? 0);
+
+            if ($request->filled('package_id')) {
+                $package = Package::findOrFail($request->package_id);
+
+                if ((int) $package->room_type_id !== (int) $room->type_id) {
+                    DB::rollBack();
+
+                    return redirect()->back()
+                        ->with('error', 'Paket tidak sesuai dengan tipe ruangan yang dipilih.')
+                        ->withInput();
+                }
+
+                if (!$package->is_active) {
+                    DB::rollBack();
+
+                    return redirect()->back()
+                        ->with('error', 'Paket sudah tidak aktif.')
+                        ->withInput();
+                }
+
+                $durasiJam = (int) $package->duration_hours;
             }
 
-            $totalHarga = $room->roomType->price_per_hour * $request->durasi_jam;
+            if ($durasiJam < 1 || $durasiJam > 12) {
+                DB::rollBack();
+
+                return redirect()->back()
+                    ->with('error', 'Durasi booking tidak valid.')
+                    ->withInput();
+            }
+
+            $tanggalBooking = Carbon::parse($request->tanggal);
+
+            $requestStart = Carbon::parse($request->tanggal . ' ' . $request->waktu_mulai);
+            $requestEnd = $requestStart->copy()->addHours($durasiJam);
+
+            if (!$tanggalBooking->isWeekend()) {
+                $startLimit = Carbon::parse($request->tanggal . ' 10:00:00');
+                $endLimit = Carbon::parse($request->tanggal . ' 23:00:00');
+
+                if ($requestStart->lt($startLimit) || $requestEnd->gt($endLimit)) {
+                    DB::rollBack();
+
+                    return redirect()->back()
+                        ->withInput()
+                        ->with('error', 'Maaf, Jam Operasional Senin-Jumat adalah 10:00 - 23:00. Silakan pilih waktu yang sesuai.');
+                }
+            }
+
+            if (!$room->isAvailable(
+                $request->tanggal,
+                $requestStart->format('H:i:s'),
+                $requestEnd->format('H:i:s')
+            )) {
+                DB::rollBack();
+
+                return redirect()->back()
+                    ->with('error', 'Ruangan sudah dibooking pada jam tersebut!')
+                    ->withInput();
+            }
+
+            $totalHarga = $package
+                ? $package->price
+                : ($room->roomType->price_per_hour * $durasiJam);
 
             $reserve = Reserve::create([
-                'user_id'        => auth()->id(),
-                'room_id'        => $room->id,
-                'tanggal'        => $request->tanggal,
-                'waktu_mulai'    => $waktuMulai->format('H:i:s'),
-                'waktu_selesai'  => $waktuSelesai->format('H:i:s'),
-                'durasi_jam'     => $request->durasi_jam,
-                'total_harga'    => $totalHarga,
-                'status'         => 'pending',
+                'user_id'       => auth()->id(),
+                'room_id'       => $room->id,
+                'tanggal'       => $request->tanggal,
+                'waktu_mulai'   => $requestStart->format('H:i:s'),
+                'waktu_selesai' => $requestEnd->format('H:i:s'),
+                'durasi_jam'    => $durasiJam,
+                'total_harga'   => $totalHarga,
+                'status'        => 'pending',
+            ]);
+
+            Payment::create([
+                'reserve_id'     => $reserve->id,
+                'invoice_number' => 'INV-' . now()->format('Ymd') . '-' . str_pad($reserve->id, 5, '0', STR_PAD_LEFT),
+                'method'         => 'qris',
+                'amount'         => $totalHarga,
+                'status'         => 'waiting',
+                'expired_at'     => now()->addMinutes(30),
             ]);
 
             DB::commit();
 
-            // Arahkan ke fungsi showPayment
             return redirect()->route('user.reserve.qr', ['id' => $reserve->id])
-                             ->with('success', 'Booking berhasil! Silakan lakukan pembayaran.');
+                ->with('success', 'Booking berhasil! Silakan lakukan pembayaran.');
 
         } catch (\Exception $e) {
             DB::rollBack();
-            return redirect()->back()->with('error', 'Error: ' . $e->getMessage())->withInput();
+
+            return redirect()->back()
+                ->with('error', 'Error: ' . $e->getMessage())
+                ->withInput();
         }
     }
 
     public function showPayment($id)
     {
-        $reserve = Reserve::with(['room.roomType', 'user'])
+        $reserve = Reserve::with(['room.roomType', 'user', 'payment'])
             ->where('user_id', auth()->id())
             ->findOrFail($id);
 
-        // 1. Cek jika status sudah selesai/batal, langsung lempar ke history
-        if ($reserve->status == 'confirmed' || $reserve->status == 'finished') {
-            return redirect()->route('user.history')->with('success', 'Pembayaran sudah dikonfirmasi.');
-        }
-        if ($reserve->status == 'canceled') {
-            return redirect()->route('user.history')->with('error', 'Booking telah dibatalkan.');
+        if ($reserve->status === 'confirmed' || $reserve->status === 'finished') {
+            return redirect()->route('user.history')
+                ->with('success', 'Pembayaran sudah dikonfirmasi.');
         }
 
-        // 2. LOGIKA HITUNG MUNDUR SERVER-SIDE
-        // Batas waktu bayar: 1 menit dari waktu booking dibuat (created_at)
-        $batasWaktu = Carbon::parse($reserve->created_at)->addMinute(); 
-        
-        // Cek apakah waktu sekarang sudah melewati batas?
-        if (Carbon::now()->greaterThan($batasWaktu)) {
-            // Jika ya, otomatis batalkan booking dan lempar ke history
-            $reserve->update(['status' => 'canceled']);
-            return redirect()->route('user.history')->with('error', 'Waktu pembayaran telah habis. Booking otomatis dibatalkan.');
+        if ($reserve->status === 'canceled') {
+            return redirect()->route('user.history')
+                ->with('error', 'Booking telah dibatalkan.');
         }
 
-        // Hitung sisa detik untuk dikirim ke Javascript
-        $sisaWaktu = Carbon::now()->diffInSeconds($batasWaktu, false); // false agar bisa negatif
+        if (!$reserve->payment) {
+            $payment = Payment::create([
+                'reserve_id'     => $reserve->id,
+                'invoice_number' => 'INV-' . now()->format('Ymd') . '-' . str_pad($reserve->id, 5, '0', STR_PAD_LEFT),
+                'method'         => 'qris',
+                'amount'         => $reserve->total_harga,
+                'status'         => 'waiting',
+                'expired_at'     => $reserve->created_at->copy()->addMinutes(30),
+            ]);
+
+            $reserve->setRelation('payment', $payment);
+        }
+
+        $payment = $reserve->payment;
+        $batasWaktu = $payment->expired_at ?? $reserve->created_at->copy()->addMinutes(30);
+
+        if (
+            $reserve->status === 'pending' &&
+            in_array($payment->status, ['waiting', 'rejected']) &&
+            Carbon::now()->greaterThan($batasWaktu)
+        ) {
+            $payment->update([
+                'status' => 'expired',
+            ]);
+
+            $reserve->update([
+                'status' => 'canceled',
+            ]);
+
+            return redirect()->route('user.history')
+                ->with('error', 'Waktu pembayaran telah habis. Booking otomatis dibatalkan.');
+        }
+
+        $sisaWaktu = Carbon::now()->diffInSeconds($batasWaktu, false);
 
         return view('user.payment', compact('reserve', 'sisaWaktu'));
     }
 
-    // Fungsi untuk AJAX Check Status Real-time
     public function checkStatus($id)
     {
-        $reserve = Reserve::find($id);
-        
-        // Cek juga apakah waktu habis saat pengecekan background
-        if ($reserve->status == 'pending') {
-            $batasWaktu = Carbon::parse($reserve->created_at)->addMinute();
-            if (Carbon::now()->greaterThan($batasWaktu)) {
-                $reserve->update(['status' => 'canceled']);
-                return response()->json(['status' => 'canceled']);
+        $reserve = Reserve::with('payment')
+            ->where('user_id', auth()->id())
+            ->findOrFail($id);
+
+        if ($reserve->status === 'pending' && $reserve->payment) {
+            $payment = $reserve->payment;
+            $batasWaktu = $payment->expired_at ?? $reserve->created_at->copy()->addMinutes(30);
+
+            if (
+                in_array($payment->status, ['waiting', 'rejected']) &&
+                Carbon::now()->greaterThan($batasWaktu)
+            ) {
+                $payment->update([
+                    'status' => 'expired',
+                ]);
+
+                $reserve->update([
+                    'status' => 'canceled',
+                ]);
+
+                return response()->json([
+                    'status' => 'canceled',
+                    'payment_status' => 'expired',
+                ]);
             }
         }
 
-        return response()->json(['status' => $reserve->status]);
+        return response()->json([
+            'status' => $reserve->status,
+            'payment_status' => optional($reserve->payment)->status,
+        ]);
     }
 }

@@ -17,4 +17,10 @@ class RoomType extends Model
     {
         return $this->hasMany(Room::class, 'type_id');
     }
+
+    public function packages()
+    {
+    return $this->hasMany(\App\Models\Package::class, 'room_type_id');
+    
+    }
 }

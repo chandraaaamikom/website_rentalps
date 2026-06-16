@@ -1,10 +1,17 @@
 @extends('layouts.admin')
 
+@php
+    use Illuminate\Support\Str;
+@endphp
+
 @section('title', 'Kelola Tipe Room - Admin')
 
 @section('content')
 <style>
-    /* Custom CSS Admin Theme - Ungu Hitam Putih */
+    body {
+        background: #f8fafc;
+    }
+
     :root {
         --c-dark: #0f0f0f;
         --c-purple: #7e22ce;
@@ -12,202 +19,335 @@
         --c-purple-bg: #f3e8ff;
     }
 
-    .dashboard-fixed-offset {
-        padding-top: 30px; 
-        padding-bottom: 40px;
-        background-color: #f8fafc;
+    .package-wrapper {
+        max-width: 1300px;
+        margin: 0 auto;
     }
 
-    /* Header Ungu Gradient */
-    .admin-header-card {
-        background: linear-gradient(135deg, var(--c-dark) 0%, var(--c-purple) 100%);
-        border-radius: 20px;
+    .page-header {
+        background: linear-gradient(135deg, #111827 0%, #7e22ce 100%);
+        border-radius: 24px;
         color: white;
-        padding: 2rem;
+        padding: 28px;
+        margin-bottom: 24px;
         position: relative;
         overflow: hidden;
-        margin-bottom: 2rem;
-        box-shadow: 0 10px 30px rgba(126, 34, 206, 0.15);
     }
 
-    /* Table Styling Modern */
+    .page-header::before {
+        content: "";
+        position: absolute;
+        top: -60px;
+        right: -60px;
+        width: 170px;
+        height: 170px;
+        background: rgba(255,255,255,0.12);
+        border-radius: 50%;
+    }
+
+    .page-header::after {
+        content: "";
+        position: absolute;
+        bottom: -45px;
+        left: 22%;
+        width: 120px;
+        height: 120px;
+        background: rgba(168, 85, 247, 0.25);
+        border-radius: 50%;
+    }
+
     .table-card {
-        background: white;
-        border-radius: 20px;
-        border: none;
-        box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        border: 0;
+        border-radius: 22px;
+        box-shadow: 0 10px 35px rgba(15, 23, 42, 0.08);
         overflow: hidden;
+        margin-bottom: 22px;
+        background: white;
+    }
+
+    .table-card .card-header {
+        background: white;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 20px 24px;
     }
 
     .table thead th {
-        background-color: #f8fafc;
-        color: #64748b;
-        font-weight: 600;
+        background: #f8fafc;
+        color: #475569;
+        font-size: 12px;
         text-transform: uppercase;
-        font-size: 0.75rem;
-        letter-spacing: 0.5px;
-        padding: 1.2rem 1.5rem;
-        border-bottom: 1px solid #e2e8f0;
+        letter-spacing: .04em;
+        white-space: nowrap;
+        border-bottom: 1px solid #e5e7eb;
+        font-weight: 800;
+        padding: 1rem 1.25rem;
     }
 
     .table tbody td {
-        padding: 1.2rem 1.5rem;
         vertical-align: middle;
-        color: #334155;
+        color: #0f172a;
+        font-size: 14px;
+        padding: 1rem 1.25rem;
         border-bottom: 1px solid #f1f5f9;
     }
 
     .table tbody tr:hover {
-        background-color: #fdfbff; /* Ungu sangat muda saat hover */
+        background: #f8fafc;
     }
 
-    /* Action Buttons */
+    .type-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 14px;
+        background: #f3e8ff;
+        color: #7e22ce;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .badge-price {
+        display: inline-block;
+        background: #f3e8ff;
+        color: #7e22ce;
+        padding: 7px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .badge-count {
+        display: inline-block;
+        background: #e0f2fe;
+        color: #0369a1;
+        padding: 7px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .btn-rounded {
+        border-radius: 999px;
+        font-weight: 700;
+    }
+
+    .btn-purple {
+        background: #7e22ce;
+        border-color: #7e22ce;
+        color: white;
+    }
+
+    .btn-purple:hover {
+        background: #6b21a8;
+        border-color: #6b21a8;
+        color: white;
+    }
+
     .btn-icon {
         width: 36px;
         height: 36px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        border-radius: 10px;
+        border-radius: 999px;
         transition: all 0.2s;
         border: none;
     }
-    .btn-icon-warning { background-color: #fef3c7; color: #d97706; }
-    .btn-icon-warning:hover { background-color: #d97706; color: white; }
-    
-    .btn-icon-danger { background-color: #fee2e2; color: #991b1b; }
-    .btn-icon-danger:hover { background-color: #991b1b; color: white; }
 
-    .btn-add {
-        background-color: white;
-        color: var(--c-purple);
-        font-weight: 600;
-        border-radius: 50px;
-        padding: 10px 24px;
-        transition: all 0.3s;
-        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-    }
-    .btn-add:hover {
-        background-color: #f3f4f6;
-        transform: translateY(-2px);
+    .btn-icon-warning {
+        background: #fef3c7;
+        color: #92400e;
     }
 
-    /* Price Badge */
-    .badge-price {
-        background-color: var(--c-purple-bg);
-        color: var(--c-purple);
-        padding: 6px 12px;
-        border-radius: 8px;
-        font-weight: 700;
-        font-size: 0.85rem;
+    .btn-icon-warning:hover {
+        background: #92400e;
+        color: white;
     }
 
-    /* Count Badge */
-    .badge-count {
-        background-color: #e0f2fe;
-        color: #0369a1;
-        padding: 4px 10px;
-        border-radius: 50px;
-        font-size: 0.75rem;
-        font-weight: 600;
+    .btn-icon-danger {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .btn-icon-danger:hover {
+        background: #991b1b;
+        color: white;
+    }
+
+    .small-muted {
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .empty-state {
+        padding: 50px 20px;
+        text-align: center;
+        color: #64748b;
+    }
+
+    .pagination {
+        margin-bottom: 0;
     }
 </style>
 
-<div class="dashboard-fixed-offset">
-    <div class="container-fluid">
-        
+<div class="container py-4">
+    <div class="package-wrapper">
+
         {{-- Header Section --}}
-        <div class="admin-header-card">
-            <div style="position: absolute; top: -20px; right: -20px; width: 150px; height: 150px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
-            <div class="position-relative z-2 d-flex justify-content-between align-items-center">
-                <div>
-                    <h2 class="fw-bold mb-1">Kelola Tipe Room</h2>
-                    <p class="mb-0 opacity-75">Atur kategori dan harga ruangan rental Anda.</p>
-                </div>
-                <div>
-                    <a href="{{ route('admin.room-types.create') }}" class="btn btn-add text-decoration-none d-flex align-items-center gap-2">
-                        <i class="bi bi-plus-circle-fill fs-5"></i> Tambah Tipe
+        <div class="page-header shadow-sm">
+            <div class="position-relative">
+                <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+                    <div>
+                        <h2 class="fw-bold mb-1">
+                            Kelola Tipe Room
+                        </h2>
+                        <p class="mb-0 text-white-50">
+                            Atur kategori dan harga ruangan rental Anda.
+                        </p>
+                    </div>
+
+                    <a href="{{ route('admin.room-types.create') }}" class="btn btn-light btn-rounded">
+                        Tambah Tipe
                     </a>
                 </div>
             </div>
         </div>
 
         {{-- Table Section --}}
-        <div class="table-card">
-            <div class="table-responsive">
-                <table class="table mb-0">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Nama Tipe</th>
-                            <th>Harga / Jam</th>
-                            <th style="width: 30%;">Deskripsi</th>
-                            <th class="text-center">Total Unit</th>
-                            <th class="text-end">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($roomTypes as $type)
-                            <tr>
-                                <td><span class="text-muted small">{{ $type->id }}</span></td>
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <div class="bg-light rounded-circle p-2 me-3 text-purple-600" style="color: var(--c-purple);">
-                                            <i class="bi bi-grid-fill fs-5"></i>
-                                        </div>
-                                        <span class="fw-bold text-dark">{{ $type->type_name }}</span>
-                                    </div>
-                                </td>
-                                <td>
-                                    <span class="badge-price">Rp {{ number_format($type->price_per_hour, 0, ',', '.') }}</span>
-                                </td>
-                                <td>
-                                    <span class="text-muted small">{{ Str::limit($type->description, 60) }}</span>
-                                </td>
-                                <td class="text-center">
-                                    <span class="badge-count">
-                                        <i class="bi bi-door-open me-1"></i> {{ $type->rooms_count }} room
-                                    </span>
-                                </td>
-                                <td class="text-end">
-                                    <div class="d-flex justify-content-end gap-2">
-                                        <a href="{{ route('admin.room-types.edit', $type->id) }}" class="btn-icon btn-icon-warning text-decoration-none" title="Edit Tipe">
-                                            <i class="bi bi-pencil-square"></i>
-                                        </a>
-                                        
-                                        <form action="{{ route('admin.room-types.destroy', $type->id) }}" method="POST" class="d-inline">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn-icon btn-icon-danger" onclick="return confirm('Yakin ingin menghapus tipe room ini? Semua room dengan tipe ini juga akan terhapus!')" title="Hapus Tipe">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="6" class="text-center py-5">
-                                    <div class="d-inline-block bg-light rounded-circle p-4 mb-3">
-                                        <i class="bi bi-inbox text-muted" style="font-size: 2rem;"></i>
-                                    </div>
-                                    <p class="text-muted mb-0">Belum ada tipe room yang ditambahkan.</p>
-                                    <a href="{{ route('admin.room-types.create') }}" class="btn btn-sm btn-outline-primary mt-3 rounded-pill px-4">Tambah Sekarang</a>
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </div>
-        
-        @if($roomTypes->hasPages())
-            <div class="card-footer bg-white border-top border-light py-3 mt-3 rounded-4 shadow-sm">
-                <div class="d-flex justify-content-end">
-                    {{ $roomTypes->links('pagination::bootstrap-5') }}
+        <div class="card table-card">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap">
+                    <div>
+                        <h5 class="fw-bold mb-0">List Tipe Room</h5>
+                        <small class="text-muted">
+                            Tipe room digunakan untuk mengatur kategori, harga, dan jumlah unit ruangan.
+                        </small>
+                    </div>
+
+                    @if(method_exists($roomTypes, 'total'))
+                        <span class="badge bg-dark rounded-pill px-3 py-2">
+                            {{ $roomTypes->total() }} Data
+                        </span>
+                    @endif
                 </div>
             </div>
-        @endif
+
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nama Tipe</th>
+                                <th>Harga / Jam</th>
+                                <th style="width: 30%;">Deskripsi</th>
+                                <th class="text-center">Total Unit</th>
+                                <th class="text-end">Aksi</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @forelse($roomTypes as $type)
+                                <tr>
+                                    <td>
+                                        <strong>#{{ $type->id }}</strong>
+                                    </td>
+
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="type-icon me-3">
+                                                <i class="bi bi-grid-fill fs-5"></i>
+                                            </div>
+
+                                            <div>
+                                                <strong>{{ $type->type_name }}</strong>
+                                                <div class="small-muted">
+                                                    Tipe room rental
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <span class="badge-price">
+                                            Rp {{ number_format($type->price_per_hour, 0, ',', '.') }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="small-muted">
+                                            {{ Str::limit($type->description, 60) }}
+                                        </span>
+                                    </td>
+
+                                    <td class="text-center">
+                                        <span class="badge-count">
+                                            <i class="bi bi-door-open me-1"></i>
+                                            {{ $type->rooms_count }} room
+                                        </span>
+                                    </td>
+
+                                    <td class="text-end">
+                                        <div class="d-flex justify-content-end gap-2 flex-wrap">
+                                            <a href="{{ route('admin.room-types.edit', $type->id) }}"
+                                               class="btn-icon btn-icon-warning text-decoration-none"
+                                               title="Edit Tipe">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </a>
+
+                                            <form action="{{ route('admin.room-types.destroy', $type->id) }}" method="POST" class="d-inline">
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <button type="submit"
+                                                        class="btn-icon btn-icon-danger"
+                                                        onclick="return confirm('Yakin ingin menghapus tipe room ini? Semua room dengan tipe ini juga akan terhapus!')"
+                                                        title="Hapus Tipe">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="6">
+                                        <div class="empty-state">
+                                            <div class="d-inline-flex align-items-center justify-content-center bg-light rounded-circle p-4 mb-3">
+                                                <i class="bi bi-inbox text-muted" style="font-size: 2rem;"></i>
+                                            </div>
+
+                                            <h5 class="fw-bold mb-1">
+                                                Belum ada tipe room
+                                            </h5>
+
+                                            <p class="mb-3">
+                                                Data tipe room akan muncul setelah admin menambahkan kategori room.
+                                            </p>
+
+                                            <a href="{{ route('admin.room-types.create') }}" class="btn btn-purple btn-rounded px-4">
+                                                Tambah Sekarang
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            @if($roomTypes->hasPages())
+                <div class="card-footer bg-white border-0 p-4">
+                    <div class="d-flex justify-content-end">
+                        {{ $roomTypes->links('pagination::bootstrap-5') }}
+                    </div>
+                </div>
+            @endif
+        </div>
 
     </div>
 </div>

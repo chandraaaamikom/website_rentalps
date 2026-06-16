@@ -4,7 +4,10 @@
 
 @section('content')
 <style>
-    /* Custom CSS Admin Theme - Ungu Hitam Putih */
+    body {
+        background: #f8fafc;
+    }
+
     :root {
         --c-dark: #0f0f0f;
         --c-purple: #7e22ce;
@@ -12,174 +15,348 @@
         --c-purple-bg: #f3e8ff;
     }
 
-    .dashboard-fixed-offset {
-        padding-top: 30px; 
-        padding-bottom: 40px;
-        background-color: #f8fafc;
+    .package-wrapper {
+        max-width: 1300px;
+        margin: 0 auto;
     }
 
-    /* Header Ungu Gradient */
-    .admin-header-card {
-        background: linear-gradient(135deg, var(--c-dark) 0%, var(--c-purple) 100%);
-        border-radius: 20px;
+    .page-header {
+        background: linear-gradient(135deg, #111827 0%, #7e22ce 100%);
+        border-radius: 24px;
         color: white;
-        padding: 2rem;
+        padding: 28px;
+        margin-bottom: 24px;
         position: relative;
         overflow: hidden;
-        margin-bottom: 2rem;
-        box-shadow: 0 10px 30px rgba(126, 34, 206, 0.15);
     }
 
-    /* Table Styling Modern */
+    .page-header::before {
+        content: "";
+        position: absolute;
+        top: -60px;
+        right: -60px;
+        width: 170px;
+        height: 170px;
+        background: rgba(255,255,255,0.12);
+        border-radius: 50%;
+    }
+
+    .page-header::after {
+        content: "";
+        position: absolute;
+        bottom: -45px;
+        left: 22%;
+        width: 120px;
+        height: 120px;
+        background: rgba(168, 85, 247, 0.25);
+        border-radius: 50%;
+    }
+
     .table-card {
-        background: white;
-        border-radius: 20px;
-        border: none;
-        box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        border: 0;
+        border-radius: 22px;
+        box-shadow: 0 10px 35px rgba(15, 23, 42, 0.08);
         overflow: hidden;
+        margin-bottom: 22px;
+        background: white;
+    }
+
+    .table-card .card-header {
+        background: white;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 20px 24px;
     }
 
     .table thead th {
-        background-color: #f8fafc;
-        color: #64748b;
-        font-weight: 600;
+        background: #f8fafc;
+        color: #475569;
+        font-size: 12px;
         text-transform: uppercase;
-        font-size: 0.75rem;
-        letter-spacing: 0.5px;
-        padding: 1.2rem 1.5rem;
-        border-bottom: 1px solid #e2e8f0;
+        letter-spacing: .04em;
+        white-space: nowrap;
+        border-bottom: 1px solid #e5e7eb;
+        font-weight: 800;
+        padding: 1rem 1.25rem;
     }
 
     .table tbody td {
-        padding: 1.2rem 1.5rem;
         vertical-align: middle;
-        color: #334155;
+        color: #0f172a;
+        font-size: 14px;
+        padding: 1rem 1.25rem;
         border-bottom: 1px solid #f1f5f9;
     }
 
     .table tbody tr:hover {
-        background-color: #fdfbff; /* Ungu sangat muda saat hover */
+        background: #f8fafc;
     }
 
-    /* Action Buttons */
+    .contact-avatar {
+        width: 45px;
+        height: 45px;
+        background: #f3e8ff;
+        color: #7e22ce;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 900;
+        font-size: 1.2rem;
+        margin-right: 15px;
+        flex-shrink: 0;
+    }
+
+    .subject-text {
+        font-weight: 900;
+        color: #0f172a;
+    }
+
+    .message-preview {
+        color: #64748b;
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    .badge-date {
+        display: inline-block;
+        background: #f3e8ff;
+        color: #7e22ce;
+        padding: 7px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .btn-rounded {
+        border-radius: 999px;
+        font-weight: 700;
+    }
+
+    .btn-purple {
+        background: #7e22ce;
+        border-color: #7e22ce;
+        color: white;
+    }
+
+    .btn-purple:hover {
+        background: #6b21a8;
+        border-color: #6b21a8;
+        color: white;
+    }
+
     .btn-icon {
         width: 36px;
         height: 36px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        border-radius: 10px;
+        border-radius: 999px;
         transition: all 0.2s;
         border: none;
     }
-    .btn-icon-info { background-color: #e0f2fe; color: #0284c7; }
-    .btn-icon-info:hover { background-color: #0284c7; color: white; }
-    
-    .btn-icon-danger { background-color: #fee2e2; color: #991b1b; }
-    .btn-icon-danger:hover { background-color: #991b1b; color: white; }
 
-    /* Avatar */
-    .user-avatar {
-        width: 40px; 
-        height: 40px; 
-        background: var(--c-purple-bg); 
-        color: var(--c-purple); 
-        border-radius: 12px; 
-        display: flex; 
-        align-items: center; 
-        justify-content: center;
-        font-weight: bold;
-        margin-right: 12px;
+    .btn-icon-info {
+        background: #e0f2fe;
+        color: #0369a1;
+    }
+
+    .btn-icon-info:hover {
+        background: #0369a1;
+        color: white;
+    }
+
+    .btn-icon-danger {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .btn-icon-danger:hover {
+        background: #991b1b;
+        color: white;
+    }
+
+    .empty-state {
+        padding: 50px 20px;
+        text-align: center;
+        color: #64748b;
+    }
+
+    .small-muted {
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .pagination {
+        margin-bottom: 0;
+    }
+
+    @media (max-width: 768px) {
+        .page-header {
+            padding: 22px;
+        }
     }
 </style>
 
-<div class="dashboard-fixed-offset">
-    <div class="container-fluid">
-        
+<div class="container py-4">
+    <div class="package-wrapper">
+
         {{-- Header Section --}}
-        <div class="admin-header-card">
-            <div style="position: absolute; top: -20px; right: -20px; width: 150px; height: 150px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
-            <div class="position-relative z-2 d-flex justify-content-between align-items-center">
-                <div>
-                    <h2 class="fw-bold mb-1">Kelola Pesan</h2>
-                    <p class="mb-0 opacity-75">Daftar pesan masuk dari pengguna.</p>
-                </div>
-                <div class="d-none d-md-block">
-                    <i class="bi bi-chat-quote" style="font-size: 3rem; opacity: 0.2;"></i>
+        <div class="page-header shadow-sm">
+            <div class="position-relative">
+                <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+                    <div>
+                        <h2 class="fw-bold mb-1">
+                            <i class="bi bi-envelope-paper-fill me-2"></i> Kelola Pesan
+                        </h2>
+                        <p class="mb-0 text-white-50">
+                            Kelola pesan masuk dari user melalui halaman kontak.
+                        </p>
+                    </div>
                 </div>
             </div>
         </div>
 
-        {{-- Table Section --}}
-        <div class="table-card">
-            <div class="table-responsive">
-                <table class="table mb-0">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Pengirim</th>
-                            <th>Subjek Pesan</th>
-                            <th>Cuplikan Pesan</th>
-                            <th>Waktu Kirim</th>
-                            <th class="text-end">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($contacts as $contact)
-                            <tr>
-                                <td><span class="text-muted small">#{{ $contact->id }}</span></td>
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <div class="user-avatar">
-                                            {{ substr($contact->user->name, 0, 1) }}
-                                        </div>
-                                        <div>
-                                            <div class="fw-bold text-dark">{{ $contact->user->name }}</div>
-                                            <div class="text-muted small" style="font-size: 0.8rem;">{{ $contact->user->email }}</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td><span class="fw-bold text-dark">{{ $contact->subject }}</span></td>
-                                <td>
-                                    <span class="text-muted text-truncate d-inline-block" style="max-width: 250px;">
-                                        {{ Str::limit($contact->pesan, 50) }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="text-muted small">{{ $contact->created_at->format('d M Y, H:i') }}</span>
-                                </td>
-                                <td class="text-end">
-                                    <div class="d-flex justify-content-end gap-2">
-                                        <a href="{{ route('admin.contacts.show', $contact->id) }}" class="btn-icon btn-icon-info text-decoration-none" title="Lihat Detail">
-                                            <i class="bi bi-eye"></i>
-                                        </a>
-                                        
-                                        <form action="{{ route('admin.contacts.destroy', $contact->id) }}" method="POST" class="d-inline">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn-icon btn-icon-danger" onclick="return confirm('Yakin ingin menghapus pesan ini?')" title="Hapus Pesan">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="6" class="text-center py-5">
-                                    <div class="d-inline-block bg-light rounded-circle p-4 mb-3">
-                                        <i class="bi bi-inbox text-muted" style="font-size: 2rem;"></i>
-                                    </div>
-                                    <p class="text-muted mb-0">Belum ada pesan masuk.</p>
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+        @if(session('success'))
+            <div class="alert alert-success rounded-4 border-0">
+                {{ session('success') }}
             </div>
-            
-            @if($contacts->hasPages())
-                <div class="card-footer bg-white border-top border-light py-3">
+        @endif
+
+        @if(session('error'))
+            <div class="alert alert-danger rounded-4 border-0">
+                {{ session('error') }}
+            </div>
+        @endif
+
+        {{-- Table Section --}}
+        <div class="card table-card">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap">
+                    <div>
+                        <h5 class="fw-bold mb-0">List Pesan Masuk</h5>
+                        <small class="text-muted">
+                            Pesan dari user yang masuk melalui form kontak.
+                        </small>
+                    </div>
+
+                    @if(method_exists($contacts, 'total'))
+                        <span class="badge bg-dark rounded-pill px-3 py-2">
+                            {{ $contacts->total() }} Data
+                        </span>
+                    @else
+                        <span class="badge bg-dark rounded-pill px-3 py-2">
+                            {{ $contacts->count() }} Data
+                        </span>
+                    @endif
+                </div>
+            </div>
+
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Pengirim</th>
+                                <th>Subjek</th>
+                                <th>Pesan</th>
+                                <th>Tanggal</th>
+                                <th class="text-end">Aksi</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @forelse($contacts as $contact)
+                                <tr>
+                                    <td>
+                                        <strong>#{{ $contact->id }}</strong>
+                                    </td>
+
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="contact-avatar">
+                                                {{ substr($contact->user->name ?? 'U', 0, 1) }}
+                                            </div>
+
+                                            <div>
+                                                <div class="fw-bold text-dark">
+                                                    {{ $contact->user->name ?? '-' }}
+                                                </div>
+                                                <div class="small-muted">
+                                                    {{ $contact->user->email ?? '-' }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="subject-text">
+                                            {{ $contact->subject }}
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="message-preview">
+                                            {{ \Illuminate\Support\Str::limit($contact->pesan, 80) }}
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <span class="badge-date">
+                                            <i class="bi bi-calendar-event me-1"></i>
+                                            {{ $contact->created_at->format('d M Y H:i') }}
+                                        </span>
+                                    </td>
+
+                                    <td class="text-end">
+                                        <div class="d-flex justify-content-end gap-2 flex-wrap">
+                                            <a href="{{ route('admin.contacts.show', $contact->id) }}"
+                                               class="btn-icon btn-icon-info text-decoration-none"
+                                               title="Detail Pesan">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+
+                                            <form action="{{ route('admin.contacts.destroy', $contact->id) }}" method="POST" class="d-inline">
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <button type="submit"
+                                                        class="btn-icon btn-icon-danger"
+                                                        onclick="return confirm('Yakin ingin menghapus pesan ini?')"
+                                                        title="Hapus Pesan">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="6">
+                                        <div class="empty-state">
+                                            <div class="d-inline-flex align-items-center justify-content-center bg-light rounded-circle p-4 mb-3">
+                                                <i class="bi bi-inbox text-muted" style="font-size: 2rem;"></i>
+                                            </div>
+
+                                            <h5 class="fw-bold mb-1">
+                                                Belum ada pesan masuk
+                                            </h5>
+
+                                            <p class="mb-0">
+                                                Pesan dari user akan muncul di halaman ini.
+                                            </p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            @if(method_exists($contacts, 'hasPages') && $contacts->hasPages())
+                <div class="card-footer bg-white border-0 p-4">
                     <div class="d-flex justify-content-end">
                         {{ $contacts->links('pagination::bootstrap-5') }}
                     </div>
