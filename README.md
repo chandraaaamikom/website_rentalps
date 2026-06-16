@@ -1,59 +1,199 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Website Rental PS
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Website Rental PS adalah aplikasi berbasis web untuk mengelola layanan penyewaan PlayStation. Aplikasi ini dibuat menggunakan Laravel dan memiliki fitur utama seperti booking room, pembayaran, upload bukti pembayaran, manajemen paket harga, pengelolaan room, tipe room, data user, kontak customer, serta dashboard admin.
 
-## About Laravel
+Project ini dibuat untuk membantu proses reservasi rental PlayStation agar lebih teratur, digital, dan mudah dipantau oleh admin maupun customer.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur Utama
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### User
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+* Registrasi dan login user
+* Melihat halaman utama website rental PS
+* Melakukan booking room PlayStation
+* Memilih tipe room dan unit room yang tersedia
+* Memilih paket harga atau durasi per jam
+* Melihat estimasi total pembayaran
+* Melakukan pembayaran melalui halaman payment
+* Upload bukti pembayaran
+* Melihat riwayat booking
+* Mengirim pesan melalui halaman contact
 
-## Learning Laravel
+### Admin
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+* Dashboard admin
+* Mengelola data booking
+* Melihat detail booking customer
+* Approve dan reject bukti pembayaran
+* Mengubah status booking
+* Mengelola paket harga
+* Mengelola tipe room
+* Mengelola room
+* Mengelola data user
+* Mengelola pesan/contact dari customer
+* Melihat statistik booking dan pembayaran
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Teknologi yang Digunakan
 
-## Laravel Sponsors
+* Laravel
+* PHP
+* MySQL
+* Blade Template
+* Bootstrap
+* JavaScript
+* Git & GitHub
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Struktur Fitur
 
-### Premium Partners
+### 1. Booking System
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+User dapat memilih tipe room, unit ruangan, tanggal, jam mulai, dan durasi sewa. Sistem akan menghitung total harga berdasarkan harga per jam atau paket harga yang dipilih.
 
-## Contributing
+### 2. Payment System
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Setelah booking berhasil, user diarahkan ke halaman pembayaran. User dapat mengupload bukti pembayaran, lalu admin akan melakukan verifikasi.
 
-## Code of Conduct
+Status pembayaran:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+* Waiting
+* Uploaded
+* Approved
+* Rejected
+* Expired
 
-## Security Vulnerabilities
+### 3. Admin Panel
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Admin memiliki halaman khusus untuk mengelola seluruh data utama, seperti booking, room, tipe room, paket harga, user, dan pesan customer.
 
-## License
+### 4. Package Management
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Admin dapat membuat paket harga seperti:
+
+* Paket 1 Jam
+* Paket 3 Jam
+* Paket Malam
+* Paket promo sesuai tipe room
+
+Paket aktif akan muncul di halaman booking user.
+
+## Cara Install Project
+
+Clone repository:
+
+```bash
+git clone https://github.com/chandraaaamikom/website_rentalps.git
+```
+
+Masuk ke folder project:
+
+```bash
+cd website_rentalps
+```
+
+Install dependency Laravel:
+
+```bash
+composer install
+```
+
+Copy file environment:
+
+```bash
+cp .env.example .env
+```
+
+Generate application key:
+
+```bash
+php artisan key:generate
+```
+
+Atur konfigurasi database di file `.env`:
+
+```env
+DB_DATABASE=rental_ps1
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Jalankan migration:
+
+```bash
+php artisan migrate
+```
+
+Jalankan seeder jika tersedia:
+
+```bash
+php artisan db:seed
+```
+
+Buat storage link untuk upload bukti pembayaran:
+
+```bash
+php artisan storage:link
+```
+
+Jalankan server lokal:
+
+```bash
+php artisan serve
+```
+
+Akses website:
+
+```text
+http://127.0.0.1:8000
+```
+
+## Akun Login
+
+Contoh akun admin:
+
+```text
+Email    : admin@rentalps.com
+Password : password
+```
+
+Contoh akun user:
+
+```text
+Email    : umar@gmail.com
+Password : password
+```
+
+Catatan: sesuaikan akun login dengan data yang ada pada database/seeder project.
+
+## Halaman Penting
+
+```text
+/                       Halaman utama
+/reserve                Halaman booking user
+/history                Riwayat booking user
+/contact                Halaman kontak user
+/admin/dashboard        Dashboard admin
+/admin/bookings         Data booking admin
+/admin/packages         Data paket harga admin
+/admin/rooms            Data room admin
+/admin/room-types       Data tipe room admin
+/admin/users            Data user admin
+/admin/contacts         Data pesan customer
+```
+
+## Status Project
+
+Project ini sudah memiliki fitur utama untuk sistem rental PlayStation, mulai dari booking, payment, upload bukti pembayaran, verifikasi admin, manajemen paket harga, sampai dashboard admin.
+
+## Pengembang
+
+Project ini dikembangkan oleh:
+
+```text
+Chandra Pratama Wahana Putra
+Universitas AMIKOM Yogyakarta
+Sistem Informasi
+```
+
+## Lisensi
+
+Project ini dibuat untuk kebutuhan pembelajaran dan pengembangan sistem informasi rental PlayStation.
